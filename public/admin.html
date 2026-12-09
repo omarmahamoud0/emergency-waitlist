@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triage Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Triage Dashboard</span>
+    <span>
+      <a href="index.html">Patient page</a>
+      <button id="logout" type="button" class="link" hidden>Sign out</button>
+    </span>
+  </header>
+
+  <main id="login" class="narrow">
+    <section class="card">
+      <h1>Staff sign-in</h1>
+      <form id="login-form">
+        <label>Password
+          <input name="password" type="password" required autocomplete="current-password">
+        </label>
+        <p class="error" role="alert"></p>
+        <button type="submit">Sign in</button>
+      </form>
+    </section>
+  </main>
+
+  <main id="dashboard" hidden>
+    <div class="toolbar">
+      <div class="stats">
+        <div class="stat"><b id="count-waiting">0</b><span>waiting</span></div>
+        <div class="stat"><b id="count-treating">0</b><span>in treatment</span></div>
+        <div class="stat"><b id="count-rooms">0</b><span>rooms free</span></div>
+        <div class="stat"><b id="count-overdue">0</b><span>past target</span></div>
+      </div>
+      <button id="new-patient" type="button">+ Check in patient</button>
+    </div>
+    <p id="message" class="message" role="status" hidden></p>
+
+    <section class="card">
+      <h2>Waiting list <span class="muted small">(next patient at the top)</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Patient</th><th>Code</th><th>Triage level</th><th>Complaint</th>
+            <th>Waited</th><th>Estimate</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="waiting"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>In treatment</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Room</th><th>Patient</th><th>Code</th><th>Triage level</th><th>Complaint</th>
+            <th>Physician</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="treating"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Check in a patient -->
+  <dialog id="checkin-dialog">
+    <form id="checkin-form">
+      <h2>Check in patient</h2>
+      <fieldset>
+        <legend>Patient</legend>
+        <div class="grid">
+          <label>First name <input name="first_name" required maxlength="50"></label>
+          <label>Last name <input name="last_name" required maxlength="50"></label>
+          <label>Date of birth <input name="date_of_birth" type="date" required min="1900-01-01"></label>
+          <label>Sex
+            <select name="sex" required>
+              <option value="">Choose…</option>
+              <option value="F">Female</option><option value="M">Male</option><option value="X">Other / X</option>
+            </select>
+          </label>
+          <label>Health card number <input name="health_card_number" required maxlength="20"></label>
+          <label>Phone <input name="phone" type="tel" maxlength="20"></label>
+          <label>Emergency contact <input name="emergency_contact" maxlength="100"></label>
+          <label>Allergies <input name="allergies" maxlength="1000"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Triage</legend>
+        <label>Chief complaint <input name="chief_complaint" required maxlength="255"></label>
+        <div class="grid">
+          <label>Severity <select name="priority_id" required></select></label>
+          <label>Triage nurse <select name="triage_nurse_id" required></select></label>
+        </div>
+      </fieldset>
+      <fieldset class="vitals">
+        <legend>Vital signs (optional)</legend>
+      </fieldset>
+      <p class="error" role="alert"></p>
+      <div class="buttons">
+        <button type="button" class="secondary" data-close>Cancel</button>
+        <button type="submit">Add to waiting list</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Code to hand to the patient -->
+  <dialog id="code-dialog" class="center">
+    <h2>Patient checked in</h2>
+    <p>Give the patient this code:</p>
+    <p id="new-code" class="big code"></p>
+    <p id="new-code-help" class="muted"></p>
+    <div class="buttons"><button type="button" data-close>Done</button></div>
+  </dialog>
+
+  <!-- Move a patient into a room -->
+  <dialog id="start-dialog">
+    <form id="start-form">
+      <h2>Start treatment</h2>
+      <p id="start-name"></p>
+      <label>Room <select name="room_id" required></select></label>
+      <label>Physician <select name="physician_id" required></select></label>
+      <p class="error" role="alert"></p>
+      <div class="buttons">
+        <button type="button" class="secondary" data-close>Cancel</button>
+        <button type="submit">Start treatment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Patient chart -->
+  <dialog id="chart-dialog">
+    <h2 id="chart-name"></h2>
+    <dl id="chart-info"></dl>
+
+    <h3>Vital signs</h3>
+    <ul id="chart-vitals"></ul>
+    <form id="vitals-form">
+      <fieldset class="vitals"><legend>New reading</legend></fieldset>
+      <p class="error" role="alert"></p>
+      <button type="submit" class="secondary">Save vital signs</button>
+    </form>
+
+    <h3>Treatments</h3>
+    <ul id="chart-treatments"></ul>
+    <form id="treatment-form">
+      <div class="grid">
+        <label>Type
+          <select name="treatment_type" required>
+            <option value="assessment">Assessment</option><option value="medication">Medication</option>
+            <option value="procedure">Procedure</option><option value="imaging">Imaging</option>
+            <option value="lab_test">Lab test</option>
+          </select>
+        </label>
+        <label>Performed by <select name="staff_id" required></select></label>
+      </div>
+      <label>Description <input name="description" required maxlength="255"></label>
+      <p class="error" role="alert"></p>
+      <button type="submit" class="secondary">Add treatment</button>
+    </form>
+
+    <div class="buttons"><button type="button" data-close>Close</button></div>
+  </dialog>
+
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

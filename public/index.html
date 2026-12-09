@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emergency Room Wait Time</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Emergency Waitlist</span>
+    <a href="admin.html">Staff sign-in</a>
+  </header>
+
+  <main class="narrow">
+    <section id="sign-in" class="card">
+      <h1>Check your wait time</h1>
+      <p class="muted">Enter your last name and the 3-letter code the triage nurse gave you.</p>
+      <form id="status-form">
+        <label>Last name
+          <input name="last_name" required maxlength="50" autocomplete="family-name">
+        </label>
+        <label>3-letter code
+          <input name="code" class="code-input" required minlength="3" maxlength="3"
+                 pattern="[A-Za-z]{3}" title="Three letters" autocomplete="off">
+        </label>
+        <p class="error" role="alert"></p>
+        <button type="submit">Show my wait time</button>
+      </form>
+    </section>
+
+    <section id="result" class="card center" hidden aria-live="polite">
+      <h1 id="greeting"></h1>
+      <p id="headline" class="muted"></p>
+      <p id="big" class="big"></p>
+      <p id="detail"></p>
+      <p id="updated" class="muted small"></p>
+      <button id="done" type="button" class="secondary">Sign out</button>
+    </section>
+
+    <p class="notice">Wait times are estimates and can change when more urgent patients arrive.
+      <strong>If you feel worse, tell the triage nurse right away.</strong></p>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/patient.js"></script>
+</body>
+</html>
